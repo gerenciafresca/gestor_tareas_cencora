@@ -325,6 +325,125 @@
     }
     .delete-btn:hover { color: var(--rose); }
 
+    .edit-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #DDB0C0;
+      font-size: 15px;
+      padding: 2px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.2s;
+    }
+    .edit-btn:hover { color: var(--rose); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 27, 46, 0.35);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      border: 0.5px solid var(--border-pink);
+      padding: 28px 24px 24px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-style: italic;
+      color: var(--text-dark);
+      margin-bottom: 18px;
+    }
+
+    .modal-field { margin-bottom: 14px; }
+
+    .modal-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: var(--rose-blush);
+      border: 0.5px solid var(--border-pink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .modal-input:focus { border-color: var(--rose); }
+
+    .modal-select {
+      width: 100%;
+      background: var(--rose-blush);
+      border: 0.5px solid var(--border-pink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-mid);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .modal-select:focus { border-color: var(--rose); }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-cancel {
+      background: none;
+      border: 0.5px solid var(--border-pink);
+      border-radius: 20px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .btn-cancel:hover { border-color: var(--rose-light); }
+
+    .btn-save {
+      background: var(--rose);
+      border: none;
+      border-radius: 20px;
+      padding: 8px 22px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .btn-save:hover { background: var(--rose-deep); }
+
     /* ── EMPTY STATE ── */
     .empty-state {
       text-align: center;
@@ -424,6 +543,49 @@
   </div>
 </div>
 
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">editar tarea</div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="edit-text">tarea</label>
+      <input class="modal-input" id="edit-text" type="text" maxlength="100" />
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="edit-cat">categoría</label>
+      <select class="modal-select" id="edit-cat">
+        <option value="Candidatos">🧩 Candidatos</option>
+        <option value="Entrevistas">📅 Entrevistas</option>
+        <option value="Ofertas">📝 Ofertas</option>
+        <option value="Admin">📌 Admin</option>
+        <option value="Seguimiento">✉️ Seguimiento</option>
+        <option value="General">💼 General</option>
+      </select>
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="edit-prio">prioridad</label>
+      <select class="modal-select" id="edit-prio">
+        <option value="alta">↑ Alta</option>
+        <option value="media">· Media</option>
+        <option value="baja">↓ Baja</option>
+      </select>
+    </div>
+
+    <div class="modal-field">
+      <label class="modal-label" for="edit-date">fecha límite</label>
+      <input class="modal-input" id="edit-date" type="date" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel">Cancelar</button>
+      <button class="btn-save" id="modal-save">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const CAT_ICONS = {
     'Candidatos':'🧩','Entrevistas':'📅','Ofertas':'📝',
@@ -464,6 +626,9 @@
             ${t.date?`<span class="task-date"><i class="ti ti-calendar" style="font-size:10px"></i> ${formatDate(t.date)}</span>`:''}
           </div>
         </div>
+        <button class="edit-btn" onclick="openEdit(${t.id})" aria-label="Editar">
+          <i class="ti ti-pencil"></i>
+        </button>
         <button class="delete-btn" onclick="deleteTask(${t.id})" aria-label="Eliminar">
           <i class="ti ti-x"></i>
         </button>
@@ -526,6 +691,48 @@
     tasks = tasks.filter(t => t.id !== id);
     save(); render();
   }
+
+  let editingId = null;
+
+  function openEdit(id) {
+    const t = tasks.find(t => t.id === id);
+    if (!t) return;
+    editingId = id;
+    document.getElementById('edit-text').value = t.text;
+    document.getElementById('edit-cat').value  = t.cat;
+    document.getElementById('edit-prio').value = t.prio;
+    document.getElementById('edit-date').value = t.date || '';
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('edit-text').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    editingId = null;
+  }
+
+  function saveEdit() {
+    if (!editingId) return;
+    const t = tasks.find(t => t.id === editingId);
+    if (!t) return;
+    const newText = document.getElementById('edit-text').value.trim();
+    if (!newText) return;
+    t.text = newText;
+    t.cat  = document.getElementById('edit-cat').value;
+    t.prio = document.getElementById('edit-prio').value;
+    t.date = document.getElementById('edit-date').value;
+    save(); render(); closeModal();
+  }
+
+  document.getElementById('modal-cancel').addEventListener('click', closeModal);
+  document.getElementById('modal-save').addEventListener('click', saveEdit);
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+  document.getElementById('edit-text').addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveEdit();
+    if (e.key === 'Escape') closeModal();
+  });
 
   document.getElementById('add-btn').addEventListener('click', addTask);
   document.getElementById('task-input').addEventListener('keydown', e => {
