@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my tasks ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose: #E8577A;
+      --rose-deep: #C03060;
+      --rose-light: #F4A0B5;
+      --rose-pale: #FDE8EF;
+      --rose-blush: #FDF0F5;
+      --text-dark: #2D1B2E;
+      --text-mid: #7A4A5E;
+      --text-soft: #C490A8;
+      --border-pink: #F0C0D0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #faf5f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 600px;
+      background: var(--rose-blush);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 0.5px solid var(--border-pink);
+      box-shadow: 0 4px 32px rgba(200, 80, 120, 0.08);
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #E8577A 0%, #C03060 55%, #9B2048 100%);
+      padding: 32px 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -24px; left: 42%;
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .app-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 400;
+      font-style: italic;
+      color: #fff;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      font-weight: 300;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .bow { font-size: 26px; }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(255,255,255,0.13);
+      border: 0.5px solid rgba(255,255,255,0.22);
+      border-radius: 20px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.68);
+      font-weight: 300;
+      letter-spacing: 0.4px;
+    }
+
+    /* ── BODY ── */
+    .body { padding: 22px 24px 28px; }
+
+    .add-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .task-input {
+      flex: 1;
+      background: #fff;
+      border: 0.5px solid var(--border-pink);
+      border-radius: 30px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .task-input::placeholder { color: var(--text-soft); }
+    .task-input:focus { border-color: var(--rose); }
+
+    .add-btn {
+      background: var(--rose);
+      border: none;
+      border-radius: 50%;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: white;
+      font-size: 22px;
+      font-weight: 300;
+      flex-shrink: 0;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .add-btn:hover { background: var(--rose-deep); transform: scale(1.05); }
+    .add-btn:active { transform: scale(0.95); }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-select, .date-input {
+      background: #fff;
+      border: 0.5px solid var(--border-pink);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-mid);
+      outline: none;
+      cursor: pointer;
+    }
+    .meta-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 26px;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23C490A8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      background-size: 10px;
+    }
+    .meta-select:focus, .date-input:focus { border-color: var(--rose-light); }
+
+    /* ── FILTERS ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      background: #fff;
+      border: 0.5px solid var(--border-pink);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn.active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
+    }
+    .filter-btn:hover:not(.active) { border-color: var(--rose-light); }
+
+    /* ── TASK CARDS ── */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-card {
+      background: #fff;
+      border: 0.5px solid var(--border-pink);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.15s;
+    }
+    .task-card:hover { transform: translateX(2px); }
+    .task-card.done { opacity: 0.48; }
+    .task-card.done .task-text { text-decoration: line-through; color: var(--text-soft); }
+
+    .check-btn {
+      width: 23px; height: 23px;
+      border-radius: 50%;
+      border: 1.5px solid var(--rose-light);
+      background: transparent;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+      color: white;
+      font-size: 12px;
+    }
+    .check-btn.checked {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+    .check-btn:hover { border-color: var(--rose); }
+
+    .task-info { flex: 1; min-width: 0; }
+
+    .task-text {
+      font-size: 14px;
+      color: var(--text-dark);
+      font-weight: 400;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      padding: 2px 9px;
+      border-radius: 20px;
+    }
+    .tag-cat       { background: var(--rose-pale); color: var(--rose-deep); }
+    .tag-prio-alta  { background: #FDE8EF; color: #C03060; }
+    .tag-prio-media { background: #FFF0E0; color: #B07030; }
+    .tag-prio-baja  { background: #E8F5E9; color: #2E7D32; }
+
+    .task-date {
+      font-size: 10px;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #DDB0C0;
+      font-size: 16px;
+      padding: 2px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.2s;
+    }
+    .delete-btn:hover { color: var(--rose); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-soft);
+    }
+    .empty-state .empty-icon { font-size: 34px; margin-bottom: 10px; display: block; opacity: 0.6; }
+    .empty-state p { font-size: 14px; font-style: italic; font-family: 'Playfair Display', serif; }
+
+    /* ── DONE SECTION ── */
+    .done-section { margin-top: 22px; }
+    .done-toggle {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-soft); font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      display: flex; align-items: center; gap: 6px;
+      padding: 0; letter-spacing: 0.5px;
+    }
+    .done-toggle:hover { color: var(--rose); }
+    .done-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="app-title">my tasks</div>
+        <div class="app-subtitle">Cencora · Recruiting</div>
+      </div>
+      <span class="bow">🎀</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-pill">
+        <span class="stat-num" id="pending-count">0</span>
+        <span class="stat-label">pendientes</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-num" id="done-count">0</span>
+        <span class="stat-label">completadas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- ADD TASK -->
+    <div class="add-section">
+      <div class="input-row">
+        <input class="task-input" id="task-input" type="text" placeholder="Nueva tarea..." maxlength="100" />
+        <button class="add-btn" id="add-btn" aria-label="Agregar tarea">+</button>
+      </div>
+      <div class="meta-row">
+        <select class="meta-select" id="cat-select">
+          <option value="Candidatos">🧩 Candidatos</option>
+          <option value="Entrevistas">📅 Entrevistas</option>
+          <option value="Ofertas">📝 Ofertas</option>
+          <option value="Admin">📌 Admin</option>
+          <option value="Seguimiento">✉️ Seguimiento</option>
+          <option value="General">💼 General</option>
+        </select>
+        <select class="meta-select" id="prio-select">
+          <option value="media">· Prioridad media</option>
+          <option value="alta">↑ Alta</option>
+          <option value="baja">↓ Baja</option>
+        </select>
+        <input class="date-input" type="date" id="date-input" />
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="section-label" id="section-label">todas las tareas</div>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Todas</button>
+      <button class="filter-btn" data-filter="Candidatos">Candidatos</button>
+      <button class="filter-btn" data-filter="Entrevistas">Entrevistas</button>
+      <button class="filter-btn" data-filter="Ofertas">Ofertas</button>
+      <button class="filter-btn" data-filter="Admin">Admin</button>
+      <button class="filter-btn" data-filter="Seguimiento">Seguimiento</button>
+    </div>
+
+    <!-- TASK LIST -->
+    <div class="tasks-list" id="tasks-list"></div>
+
+    <!-- DONE SECTION -->
+    <div class="done-section" id="done-section" style="display:none">
+      <button class="done-toggle" id="done-toggle">
+        <i class="ti ti-chevron-down"></i>
+        <span id="done-toggle-label">ver completadas</span>
+      </button>
+      <div class="done-list" id="done-list" style="display:none"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const CAT_ICONS = {
+    'Candidatos':'🧩','Entrevistas':'📅','Ofertas':'📝',
+    'Admin':'📌','Seguimiento':'✉️','General':'💼'
+  };
+  const PRIO_LABELS = { alta:'Alta', media:'Media', baja:'Baja' };
+  const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+  let tasks = JSON.parse(localStorage.getItem('cencora_tasks') || '[]');
+  let filter = 'all';
+  let showDone = false;
+
+  function save() {
+    localStorage.setItem('cencora_tasks', JSON.stringify(tasks));
+  }
+
+  function formatDate(d) {
+    if (!d) return '';
+    const [y, m, day] = d.split('-');
+    return `${parseInt(day)} ${MONTHS[parseInt(m)-1]}`;
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function taskCard(t) {
+    return `
+      <div class="task-card${t.done?' done':''}" id="tc-${t.id}">
+        <button class="check-btn${t.done?' checked':''}" onclick="toggleDone(${t.id})" aria-label="Completar">
+          ${t.done?'✓':''}
+        </button>
+        <div class="task-info">
+          <div class="task-text">${esc(t.text)}</div>
+          <div class="task-meta">
+            <span class="tag tag-cat">${CAT_ICONS[t.cat]||''} ${t.cat}</span>
+            <span class="tag tag-prio-${t.prio}">${PRIO_LABELS[t.prio]}</span>
+            ${t.date?`<span class="task-date"><i class="ti ti-calendar" style="font-size:10px"></i> ${formatDate(t.date)}</span>`:''}
+          </div>
+        </div>
+        <button class="delete-btn" onclick="deleteTask(${t.id})" aria-label="Eliminar">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>`;
+  }
+
+  function render() {
+    const pending = tasks.filter(t => !t.done);
+    const done    = tasks.filter(t => t.done);
+
+    document.getElementById('pending-count').textContent = pending.length;
+    document.getElementById('done-count').textContent    = done.length;
+
+    const filtered = pending.filter(t => filter === 'all' || t.cat === filter);
+    const list = document.getElementById('tasks-list');
+
+    list.innerHTML = filtered.length === 0
+      ? `<div class="empty-state">
+           <span class="empty-icon">🌸</span>
+           <p>${filter==='all'?'No hay tareas pendientes, queen ✨':'Sin tareas en esta categoría'}</p>
+         </div>`
+      : filtered.map(taskCard).join('');
+
+    const doneSection = document.getElementById('done-section');
+    const doneList    = document.getElementById('done-list');
+
+    if (done.length > 0) {
+      doneSection.style.display = 'block';
+      document.getElementById('done-toggle-label').textContent =
+        showDone ? `ocultar completadas (${done.length})` : `ver completadas (${done.length})`;
+      doneList.style.display = showDone ? 'block' : 'none';
+      if (showDone) doneList.innerHTML = done.map(taskCard).join('');
+    } else {
+      doneSection.style.display = 'none';
+    }
+  }
+
+  function addTask() {
+    const input = document.getElementById('task-input');
+    const text  = input.value.trim();
+    if (!text) { input.focus(); return; }
+    tasks.unshift({
+      id:   Date.now(),
+      text,
+      cat:  document.getElementById('cat-select').value,
+      prio: document.getElementById('prio-select').value,
+      date: document.getElementById('date-input').value,
+      done: false
+    });
+    input.value = '';
+    save(); render();
+  }
+
+  function toggleDone(id) {
+    const t = tasks.find(t => t.id === id);
+    if (t) { t.done = !t.done; save(); render(); }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save(); render();
+  }
+
+  document.getElementById('add-btn').addEventListener('click', addTask);
+  document.getElementById('task-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('section-label').textContent =
+        filter === 'all' ? 'todas las tareas' : filter.toLowerCase();
+      render();
+    });
+  });
+
+  document.getElementById('done-toggle').addEventListener('click', () => {
+    showDone = !showDone;
+    const icon = document.querySelector('#done-toggle .ti');
+    icon.className = showDone ? 'ti ti-chevron-up' : 'ti ti-chevron-down';
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
